@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mohtaaj Chat WebSocket Test Client</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      min-height: 600px;
+    }
+
+    .sidebar {
+      background: #f8f9fa;
+      padding: 25px;
+      border-right: 1px solid #e0e0e0;
+    }
+
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-group input::placeholder {
+      color: #999;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #218838;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c82333;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+
+    .btn-warning {
+      background: #ffc107;
+      color: #212529;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .status.connected {
+      background: #d4edda;
+      color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+
+    .status.disconnected {
+      background: #f8d7da;
+      color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+
+    .button-group {
+      margin: 15px 0;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+
+    .message {
+      margin: 15px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      max-width: 70%;
+      word-wrap: break-word;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.sent {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.received {
+      background: white;
+      color: #333;
+      border: 1px solid #e0e0e0;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.system {
+      background: #fff3cd;
+      color: #856404;
+      font-style: italic;
+      max-width: 100%;
+      text-align: center;
+      border: 1px solid #ffeaa7;
+    }
+
+    .message .meta {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 5px;
+    }
+
+    .message .sender {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .input-area {
+      padding: 20px;
+      background: white;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 25px;
+      font-size: 15px;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .events-log {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .events-log .event {
+      padding: 5px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .events-log .event:last-child {
+      border-bottom: none;
+    }
+
+    .events-log .event.incoming {
+      color: #28a745;
+    }
+
+    .events-log .event.outgoing {
+      color: #007bff;
+    }
+
+    .events-log .event.error {
+      color: #dc3545;
+    }
+
+    .typing-indicator {
+      padding: 10px 20px;
+      font-style: italic;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+      font-style: italic;
+    }
+
+    @media (max-width: 968px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 Mohtaaj Chat WebSocket Test Client</h1>
+      <p>Real-time chat testing interface powered by Socket.IO</p>
+    </div>
+
+    <div class="main-content">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div id="status" class="status disconnected">
+          ❌ Disconnected
+        </div>
+
+        <div class="form-group">
+          <label>🔑 JWT Access Token</label>
+          <input
+            type="password"
+            id="token"
+            placeholder="Paste your JWT token here"
+          >
+          <div class="help-text">Get token from /api/auth/login</div>
+        </div>
+
+        <div class="form-group">
+          <label>💬 Chat ID (UUID)</label>
+          <input
+            type="text"
+            id="chatId"
+            placeholder="Enter chat UUID"
+          >
+          <div class="help-text">Get from POST /api/chats</div>
+        </div>
+
+        <div class="form-group">
+          <label>🌐 Server URL</label>
+          <input
+            type="text"
+            id="serverUrl"
+            value="http://localhost:3000"
+          >
+        </div>
+
+        <div class="button-group">
+          <button class="btn btn-primary" onclick="connect()">
+            🔌 Connect
+          </button>
+          <button class="btn btn-danger" onclick="disconnect()">
+            ❌ Disconnect
+          </button>
+        </div>
+
+        <div class="button-group">
+          <button class="btn btn-success" onclick="joinChat()" id="joinBtn" disabled>
+            ➕ Join Chat
+          </button>
+          <button class="btn btn-secondary" onclick="leaveChat()" id="leaveBtn" disabled>
+            ➖ Leave Chat
+          </button>
+        </div>
+
+        <div class="events-log">
+          <strong>📋 Events Log:</strong>
+          <div id="eventsLog"></div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-area">
+        <div id="messages"></div>
+
+        <div class="typing-indicator" id="typingIndicator"></div>
+
+        <div class="input-area">
+          <div class="input-group">
+            <input
+              type="text"
+              id="messageInput"
+              placeholder="Type a message..."
+              onkeypress="handleKeyPress(event)"
+              oninput="handleTyping()"
+              disabled
+            >
+            <button class="btn btn-primary" onclick="sendMessage()" id="sendBtn" disabled>
+              📤 Send
+            </button>
+          </div>
+
+          <div class="button-group" style="margin-top: 15px;">
+            <button class="btn btn-warning" onclick="sendTyping(true)" id="typingBtn" disabled>
+              ⌨️ Start Typing
+            </button>
+            <button class="btn btn-secondary" onclick="sendTyping(false)" id="stopTypingBtn" disabled>
+              ⏸️ Stop Typing
+            </button>
+            <button class="btn btn-success" onclick="markAsRead()" id="readBtn" disabled>
+              ✓✓ Mark Read
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let socket = null;
+    let currentUserId = null;
+    let typingTimeout = null;
+    const messagesDiv = document.getElementById('messages');
+    const statusDiv = document.getElementById('status');
+    const eventsLog = document.getElementById('eventsLog');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    function logEvent(message, type = 'outgoing') {
+      const event = document.createElement('div');
+      event.className = `event ${type}`;
+      event.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+      eventsLog.appendChild(event);
+      eventsLog.scrollTop = eventsLog.scrollHeight;
+    }
+
+    function addMessage(text, type = 'system', sender = null) {
+      const msg = document.createElement('div');
+      msg.className = `message ${type}`;
+
+      if (sender && type !== 'system') {
+        const senderDiv = document.createElement('div');
+        senderDiv.className = 'sender';
+        senderDiv.textContent = sender;
+        msg.appendChild(senderDiv);
+      }
+
+      const bodyDiv = document.createElement('div');
+      bodyDiv.textContent = text;
+      msg.appendChild(bodyDiv);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = new Date().toLocaleTimeString();
+      msg.appendChild(meta);
+
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function updateStatus(connected) {
+      if (connected) {
+        statusDiv.className = 'status connected';
+        statusDiv.textContent = '✅ Connected';
+        document.getElementById('joinBtn').disabled = false;
+        document.getElementById('messageInput').disabled = false;
+        document.getElementById('sendBtn').disabled = false;
+        document.getElementById('typingBtn').disabled = false;
+        document.getElementById('stopTypingBtn').disabled = false;
+        document.getElementById('readBtn').disabled = false;
+      } else {
+        statusDiv.className = 'status disconnected';
+        statusDiv.textContent = '❌ Disconnected';
+        document.getElementById('joinBtn').disabled = true;
+        document.getElementById('leaveBtn').disabled = true;
+        document.getElementById('messageInput').disabled = true;
+        document.getElementById('sendBtn').disabled = true;
+        document.getElementById('typingBtn').disabled = true;
+        document.getElementById('stopTypingBtn').disabled = true;
+        document.getElementById('readBtn').disabled = true;
+      }
+    }
+
+    function connect() {
+      const token = document.getElementById('token').value.trim();
+      const serverUrl = document.getElementById('serverUrl').value.trim();
+
+      if (!token) {
+        alert('❌ Please enter JWT token');
+        return;
+      }
+
+      addMessage('🔄 Connecting to server...', 'system');
+      logEvent('Attempting connection...', 'outgoing');
+
+      socket = io(serverUrl, {
+        auth: { token },
+        transports: ['websocket', 'polling'], // Try WebSocket first, fallback to polling
+        reconnectionDelay: 1000,
+        reconnection: true,
+        reconnectionAttempts: 5,
+        timeout: 10000,
+      });
+
+      socket.on('connect', () => {
+        updateStatus(true);
+        addMessage('✅ Successfully connected to server!', 'system');
+        logEvent('Connected! Socket ID: ' + socket.id, 'incoming');
+        currentUserId = socket.id;
+      });
+
+      socket.on('connect_error', (error) => {
+        updateStatus(false);
+        addMessage('❌ Connection error: ' + error.message, 'system');
+        logEvent('Connection error: ' + error.message, 'error');
+
+        // Log detailed error information
+        console.error('Socket.IO Connection Error:', {
+          message: error.message,
+          description: error.description,
+          context: error.context,
+          type: error.type,
+          stack: error.stack
+        });
+
+        // Common fixes
+        if (error.message.includes('xhr poll error')) {
+          addMessage('💡 Tip: Make sure your server is running on ' + serverUrl, 'system');
+          addMessage('💡 Tip: Check if CORS is properly configured', 'system');
+        }
+      });
+
+      socket.on('disconnect', (reason) => {
+        updateStatus(false);
+        addMessage('⚠️ Disconnected from server: ' + reason, 'system');
+        logEvent('Disconnected: ' + reason, 'error');
+      });
+
+      // Chat events
+      socket.on('new_message', (data) => {
+        const msg = data.message;
+        const isSent = msg.senderId === currentUserId;
+        addMessage(
+          msg.body,
+          isSent ? 'sent' : 'received',
+          msg.sender?.name || 'Unknown'
+        );
+        logEvent(`📨 New message from ${msg.sender?.name}`, 'incoming');
+      });
+
+      socket.on('message_sent', (data) => {
+        addMessage('✓ Message delivered', 'system');
+        logEvent('✓ Message sent confirmation', 'incoming');
+      });
+
+      socket.on('user_typing', (data) => {
+        if (data.isTyping) {
+          typingIndicator.textContent = `User ${data.userId} is typing...`;
+          logEvent(`⌨️ User ${data.userId} is typing`, 'incoming');
+        } else {
+          typingIndicator.textContent = '';
+        }
+      });
+
+      socket.on('messages_read', (data) => {
+        addMessage('✓✓ Messages marked as read', 'system');
+        logEvent(`✓✓ Messages read by ${data.readBy}`, 'incoming');
+      });
+
+      socket.on('user_online', (data) => {
+        addMessage(`🟢 User ${data.userId} is online`, 'system');
+        logEvent(`🟢 User online: ${data.userId}`, 'incoming');
+      });
+
+      socket.on('user_offline', (data) => {
+        addMessage(`⚫ User ${data.userId} is offline`, 'system');
+        logEvent(`⚫ User offline: ${data.userId}`, 'incoming');
+      });
+
+      socket.on('message_edited', (data) => {
+        addMessage(`✏️ Message edited: "${data.message.body}"`, 'system');
+        logEvent('✏️ Message edited', 'incoming');
+      });
+
+      socket.on('message_deleted', (data) => {
+        addMessage('🗑️ Message deleted', 'system');
+        logEvent('🗑️ Message deleted', 'incoming');
+      });
+
+      socket.on('error', (error) => {
+        addMessage('❌ Error: ' + error.message, 'system');
+        logEvent('Error: ' + error.message, 'error');
+      });
+    }
+
+    function disconnect() {
+      if (socket) {
+        socket.disconnect();
+        socket = null;
+        addMessage('👋 Disconnected by user', 'system');
+        logEvent('Disconnected by user', 'outgoing');
+      }
+    }
+
+    function joinChat() {
+      const chatId = document.getElementById('chatId').value.trim();
+      if (!chatId) {
+        alert('❌ Please enter chat ID');
+        return;
+      }
+      if (!socket) {
+        alert('❌ Please connect first');
+        return;
+      }
+
+      socket.emit('join_chat', { chatId });
+      addMessage(`➕ Joined chat: ${chatId}`, 'system');
+      logEvent(`Joining chat: ${chatId}`, 'outgoing');
+      document.getElementById('leaveBtn').disabled = false;
+    }
+
+    function leaveChat() {
+      const chatId = document.getElementById('chatId').value.trim();
+      if (!socket) return;
+
+      socket.emit('leave_chat', { chatId });
+      addMessage(`➖ Left chat: ${chatId}`, 'system');
+      logEvent(`Leaving chat: ${chatId}`, 'outgoing');
+      document.getElementById('leaveBtn').disabled = true;
+    }
+
+    function sendMessage() {
+      const chatId = document.getElementById('chatId').value.trim();
+      const input = document.getElementById('messageInput');
+      const body = input.value.trim();
+
+      if (!body) return;
+      if (!socket) {
+        alert('❌ Please connect first');
+        return;
+      }
+      if (!chatId) {
+        alert('❌ Please enter chat ID and join chat first');
+        return;
+      }
+
+      socket.emit('send_message', {
+        chatId,
+        body,
+        type: 'text'
+      });
+
+      logEvent(`Sending message: ${body.substring(0, 30)}...`, 'outgoing');
+      input.value = '';
+
+      // Stop typing indicator
+      sendTyping(false);
+    }
+
+    function sendTyping(isTyping) {
+      const chatId = document.getElementById('chatId').value.trim();
+      if (!socket || !chatId) return;
+
+      socket.emit('typing', { chatId, isTyping });
+      logEvent(`Typing indicator: ${isTyping}`, 'outgoing');
+    }
+
+    function markAsRead() {
+      const chatId = document.getElementById('chatId').value.trim();
+      if (!socket || !chatId) return;
+
+      socket.emit('mark_read', { chatId });
+      logEvent('Marking messages as read', 'outgoing');
+    }
+
+    function handleTyping() {
+      // Send typing indicator when user types
+      sendTyping(true);
+
+      // Clear previous timeout
+      if (typingTimeout) {
+        clearTimeout(typingTimeout);
+      }
+
+      // Stop typing after 2 seconds of inactivity
+      typingTimeout = setTimeout(() => {
+        sendTyping(false);
+      }, 2000);
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    // Add welcome message on load
+    window.addEventListener('load', () => {
+      addMessage('👋 Welcome to Mohtaaj Chat Test Client!', 'system');
+      addMessage('📝 Instructions: Enter your JWT token and Chat ID, then click Connect.', 'system');
+    });
+  </script>
+</body>
+</html>

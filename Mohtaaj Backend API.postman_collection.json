@@ -1,0 +1,6809 @@
+{
+	"info": {
+		"_postman_id": "5d5b2cac-b164-4f25-af5f-82c9d9712a44",
+		"name": "Mohtaaj Backend API",
+		"description": "Complete API collection for Mohtaaj Backend - A community-driven marketplace for giving, swapping, and requesting items.\n\nModules:\n- Authentication (register, login, password reset, email verification)\n- Users (profiles, ratings, items)\n- Items (CRUD, search, filters, pagination, geolocation)\n- Categories (dynamic category management with hierarchical structure)\n- Favorites (add, remove, view favorite items with count tracking)\n- Offers (create, accept, reject offers with reputation rewards)\n- Requests (create requests for items with intelligent matching)\n- Reports (report items, users, or messages with validation and duplicate prevention)\n- Upload (single/multiple image uploads)\n\nFeatures:\n- JWT authentication with access/refresh tokens\n- Advanced search and filtering\n- Pagination with metadata\n- Geolocation support\n- Role-based authorization\n- Rate limiting\n- Image upload with compression\n- Dynamic categories with slug-based URLs\n- Favorite items with automatic count tracking\n- Offer system with reputation point rewards (30 points for both users)\n- Intelligent request-item matching with scoring algorithm\n- Report system with duplicate detection and self-reporting prevention\n- Admin CRM (dashboard, user management, content moderation, reports, audit logs)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "38237327",
+		"_collection_link": "https://wallet-team-6369.postman.co/workspace/mohtaaj~3ab6fe23-9acc-459e-9258-a93a3f95a952/collection/38237327-5d5b2cac-b164-4f25-af5f-82c9d9712a44?action=share&source=collection_link&creator=38237327"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('user');",
+									"    pm.expect(jsonData.data.user).to.have.property('id');",
+									"    pm.expect(jsonData.data.user).to.have.property('email');",
+									"});",
+									"",
+									"pm.test('Response contains tokens', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('tokens');",
+									"    pm.expect(jsonData.data.tokens).to.have.property('accessToken');",
+									"    pm.expect(jsonData.data.tokens).to.have.property('refreshToken');",
+									"    ",
+									"    // Save tokens for later use",
+									"    pm.environment.set('accessToken', jsonData.data.tokens.accessToken);",
+									"    pm.environment.set('refreshToken', jsonData.data.tokens.refreshToken);",
+									"    pm.environment.set('userId', jsonData.data.user.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"testuser@example.com\",\n  \"phone\": \"+923001234567\",\n  \"password\": \"Password123!\",\n  \"city\": \"Karachi\",\n  \"country\": \"Pakistan\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains tokens', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('tokens');",
+									"    pm.expect(jsonData.data.tokens).to.have.property('accessToken');",
+									"    pm.expect(jsonData.data.tokens).to.have.property('refreshToken');",
+									"    ",
+									"    // Save tokens automatically",
+									"    pm.environment.set('accessToken', jsonData.data.tokens.accessToken);",
+									"    pm.environment.set('refreshToken', jsonData.data.tokens.refreshToken);",
+									"    pm.environment.set('userId', jsonData.data.user.id);",
+									"});",
+									"",
+									"pm.test('Response contains user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('user');",
+									"    pm.expect(jsonData.data.user).to.have.property('email');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"fadyzarif2000@gmail.com\",\n  \"password\": \"Password1#\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password. Returns access and refresh tokens. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains new access token', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('accessToken');",
+									"    pm.expect(jsonData.data).to.have.property('refreshToken');",
+									"    ",
+									"    // Update tokens",
+									"    pm.environment.set('accessToken', jsonData.data.accessToken);",
+									"    pm.environment.set('refreshToken', jsonData.data.refreshToken);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/refresh",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"refresh"
+							]
+						},
+						"description": "Refresh access token using refresh token"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Logout successful', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Logged out');",
+									"    ",
+									"    // Clear tokens on successful logout",
+									"    // pm.environment.unset('accessToken');",
+									"    // pm.environment.unset('refreshToken');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Logout current user and blacklist token. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Reset code sent to email', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('code');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "en",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/forgot-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"forgot-password"
+							]
+						},
+						"description": "Request password reset code via email. A 6-digit code will be sent that's valid for 10 minutes. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Check Reset Code",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Code verified successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('verified');",
+									"    pm.expect(jsonData.data).to.have.property('resetToken');",
+									"    pm.expect(jsonData.data).to.have.property('email');",
+									"    pm.expect(jsonData.data).to.have.property('name');",
+									"    ",
+									"    // Save reset token for next step",
+									"    pm.environment.set('resetToken', jsonData.data.resetToken);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "en",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"resetCode\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/check-reset-code",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"check-reset-code"
+							]
+						},
+						"description": "Verify the 6-digit reset code received via email. Returns a reset token valid for 1 hour. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Password reset successful', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('reset');",
+									"    ",
+									"    // Clear reset token after successful reset",
+									"    pm.environment.unset('resetToken');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resetToken\": \"{{resetToken}}\",\n  \"password\": \"NewPassword123!\",\n  \"passwordConfirm\": \"NewPassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/reset-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Reset password using the reset token from check-reset-code step. Password and passwordConfirm must match. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Send Verification Code",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Verification code sent', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('Verification code');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/send-verification-code",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"send-verification-code"
+							]
+						},
+						"description": "Send a 6-digit verification code to user's email. Code is valid for 10 minutes. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Email verified successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('verified');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"verificationCode\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/verify-email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"verify-email"
+							]
+						},
+						"description": "Verify email address using the 6-digit code received via email. Rate limited to 10 requests per 15 minutes."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Verification Status",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains verification status', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('isVerified');",
+									"    pm.expect(jsonData.data).to.have.property('emailVerifiedAt');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/verification-status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"verification-status"
+							]
+						},
+						"description": "Get email verification status for the authenticated user. Requires authentication."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for user registration, login, logout, password management, and email verification"
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data).to.have.property('email');",
+									"    pm.expect(jsonData.data).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me"
+							]
+						},
+						"description": "Get current authenticated user's profile. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Update My Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Profile updated successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\",\n  \"city\": \"Lahore\",\n  \"country\": \"Pakistan\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me"
+							]
+						},
+						"description": "Update current user's profile. All fields are optional. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Change My Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Password changed successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Password');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"oldPassword\": \"Password123!\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me/password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me",
+								"password"
+							]
+						},
+						"description": "Change password for current user. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:userId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{userId}}",
+									"description": "UUID of the user"
+								}
+							]
+						},
+						"description": "Get public user profile by ID. No authentication required."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Items",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains items array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('items');",
+									"    pm.expect(jsonData.data.items).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('pagination');",
+									"    pm.expect(jsonData.data.pagination).to.have.property('page');",
+									"    pm.expect(jsonData.data.pagination).to.have.property('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:userId/items?page=1&limit=20&status=active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								":userId",
+								"items"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Items per page (default: 20)"
+								},
+								{
+									"key": "status",
+									"value": "active",
+									"description": "Filter by status: active, closed, or reported"
+								}
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{userId}}",
+									"description": "UUID of the user"
+								}
+							]
+						},
+						"description": "Get user's items with pagination and status filtering. No authentication required."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Ratings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains ratings array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('ratings');",
+									"    pm.expect(jsonData.data.ratings).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('pagination');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:userId/ratings?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								":userId",
+								"ratings"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Ratings per page (default: 20)"
+								}
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{userId}}",
+									"description": "UUID of the user"
+								}
+							]
+						},
+						"description": "Get user's ratings with pagination. No authentication required."
+					},
+					"response": []
+				},
+				{
+					"name": "Rate User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Rating created successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data).to.have.property('rating');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 5,\n  \"comment\": \"Great user! Very reliable and helpful.\",\n  \"itemId\": \"item-uuid-here\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:userId/rate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								":userId",
+								"rate"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "target-user-uuid-here",
+									"description": "UUID of the user to rate"
+								}
+							]
+						},
+						"description": "Rate another user. Requires authentication. Rating must be 1-5, comment is optional (max 500 chars)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Top Users",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/top-users?limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"top-users"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Number of top users to return"
+								}
+							]
+						},
+						"description": "Get top users ranked by reputation score."
+					},
+					"response": []
+				}
+			],
+			"description": "User management endpoints for profiles, items, and ratings"
+		},
+		{
+			"name": "Items",
+			"item": [
+				{
+					"name": "Public Endpoints",
+					"item": [
+						{
+							"name": "Get All Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains items array', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('items');",
+											"    pm.expect(jsonData.data.items).to.be.an('array');",
+											"});",
+											"",
+											"pm.test('Response contains pagination meta', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('meta');",
+											"    pm.expect(jsonData.data.meta).to.have.property('page');",
+											"    pm.expect(jsonData.data.meta).to.have.property('limit');",
+											"    pm.expect(jsonData.data.meta).to.have.property('total');",
+											"    pm.expect(jsonData.data.meta).to.have.property('totalPages');",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items?limit=2&categoryId=1ed37f52-feed-47fe-bb49-acf35c57ff94&status=active&isFree=true&search=phone&sortBy=createdAt&sortOrder=desc&minLat=30.0&maxLat=35.0&page=1&minPrice=0&maxPrice=1000",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items"
+									],
+									"query": [
+										{
+											"key": "limit",
+											"value": "2",
+											"description": "Items per page (default: 20, max: 100)"
+										},
+										{
+											"key": "categoryId",
+											"value": "1ed37f52-feed-47fe-bb49-acf35c57ff94",
+											"description": "Filter by category"
+										},
+										{
+											"key": "condition",
+											"value": "like_new",
+											"description": "Filter by condition (new, like_new, good, fair, poor)",
+											"disabled": true
+										},
+										{
+											"key": "status",
+											"value": "active",
+											"description": "Filter by status (active, closed, reported)"
+										},
+										{
+											"key": "city",
+											"value": "Damascus",
+											"description": "Filter by city",
+											"disabled": true
+										},
+										{
+											"key": "isFree",
+											"value": "true",
+											"description": "Filter free items only"
+										},
+										{
+											"key": "isFeatured",
+											"value": "false",
+											"description": "Filter featured items only",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "phone",
+											"description": "Search in title and description"
+										},
+										{
+											"key": "sortBy",
+											"value": "createdAt",
+											"description": "Sort by: createdAt, views, favoritesCount, title"
+										},
+										{
+											"key": "sortOrder",
+											"value": "desc",
+											"description": "Sort order: asc or desc"
+										},
+										{
+											"key": "minLat",
+											"value": "30.0",
+											"description": "Minimum latitude for geolocation filter"
+										},
+										{
+											"key": "maxLat",
+											"value": "35.0",
+											"description": "Maximum latitude for geolocation filter"
+										},
+										{
+											"key": "minLng",
+											"value": "36.0",
+											"description": "Minimum longitude for geolocation filter",
+											"disabled": true
+										},
+										{
+											"key": "maxLng",
+											"value": "37.0",
+											"description": "Maximum longitude for geolocation filter",
+											"disabled": true
+										},
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "minPrice",
+											"value": "0"
+										},
+										{
+											"key": "maxPrice",
+											"value": "1000"
+										}
+									]
+								},
+								"description": "Get all items with advanced filtering, search, pagination, and sorting. No authentication required."
+							},
+							"response": []
+						},
+						{
+							"name": "Get Single Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains item data', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"    pm.expect(jsonData.data).to.have.property('title');",
+											"    pm.expect(jsonData.data).to.have.property('description');",
+											"    pm.expect(jsonData.data).to.have.property('owner');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item"
+										}
+									]
+								},
+								"description": "Get single item by ID. Automatically increments view count. No authentication required."
+							},
+							"response": []
+						},
+						{
+							"name": "Get Featured Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains featured items', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/featured?limit=10",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										"featured"
+									],
+									"query": [
+										{
+											"key": "limit",
+											"value": "10",
+											"description": "Number of featured items to return (default: 10)"
+										}
+									]
+								},
+								"description": "Get featured items for homepage. No authentication required."
+							},
+							"response": []
+						},
+						{
+							"name": "Get Items by Category",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains items and pagination', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('items');",
+											"    pm.expect(jsonData.data).to.have.property('meta');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/category/:category?page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										"category",
+										":category"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"description": "Page number"
+										},
+										{
+											"key": "limit",
+											"value": "20",
+											"description": "Items per page"
+										}
+									],
+									"variable": [
+										{
+											"key": "category",
+											"value": "electronics",
+											"description": "Category: electronics, furniture, clothing, books, toys, sports, home, garden, automotive, other"
+										}
+									]
+								},
+								"description": "Browse items by category with pagination. No authentication required."
+							},
+							"response": []
+						},
+						{
+							"name": "Get Similar Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains similar items', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId/similar?limit=5",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId",
+										"similar"
+									],
+									"query": [
+										{
+											"key": "limit",
+											"value": "5",
+											"description": "Number of similar items (default: 5)"
+										}
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the reference item"
+										}
+									]
+								},
+								"description": "Get similar items based on category and location. No authentication required."
+							},
+							"response": []
+						},
+						{
+							"name": "Get User Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains items and pagination', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('items');",
+											"    pm.expect(jsonData.data).to.have.property('meta');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/user/:userId?page=1&limit=20&status=active",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										"user",
+										":userId"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										},
+										{
+											"key": "status",
+											"value": "active",
+											"description": "Filter by status: active, closed, reported"
+										}
+									],
+									"variable": [
+										{
+											"key": "userId",
+											"value": "{{userId}}",
+											"description": "UUID of the user"
+										}
+									]
+								},
+								"description": "Get all items listed by a specific user. No authentication required."
+							},
+							"response": []
+						}
+					],
+					"description": "Public item endpoints - no authentication required"
+				},
+				{
+					"name": "Authenticated Endpoints",
+					"item": [
+						{
+							"name": "Create Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"pm.test('Item created successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"    pm.expect(jsonData.data).to.have.property('title');",
+											"    pm.expect(jsonData.data).to.have.property('ownerId');",
+											"    ",
+											"    // Save item ID for other requests",
+											"    pm.environment.set('itemId', jsonData.data.id);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"iPhone 14 Pro Max\",\n  \"description\": \"Brand new iPhone 13 Pro Max in excellent condition. Includes original box, charger, and accessories. Never been used, still has protective film on screen.\",\n  \"categoryId\": \"480ae4e4-c546-4169-b467-9b23ab07fd89\",\n  \"condition\": \"new\",\n  \"images\": [\n    // \"{{uploadedImageUrl}}\",\n    \"https://example.com/iphone2.jpg\"\n  ],\n  \"city\": \"Damascus\",\n  \"geoLat\": 33.5138,\n  \"geoLng\": 36.2765,\n  \"isFree\": false\n  //,\"price\":200 //the price when the isFree is false\n  \n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/items",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items"
+									]
+								},
+								"description": "Create a new item listing. Requires authentication. Upload images first using /api/upload/images endpoint."
+							},
+							"response": []
+						},
+						{
+							"name": "Update Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Item updated successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"iPhone 13 Pro Max - Updated Title\",\n  \"description\": \"Updated description with more details\",\n  \"condition\": \"like_new\",\n  \"isFree\": false\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item to update"
+										}
+									]
+								},
+								"description": "Update item details. Only item owner can update. Cannot update closed or reported items. All fields optional."
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Item deleted successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data.message).to.include('deleted');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item to delete"
+										}
+									]
+								},
+								"description": "Delete an item. Only item owner or admin can delete. Cascade deletes related records."
+							},
+							"response": []
+						},
+						{
+							"name": "Close Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Item closed successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('status');",
+											"    pm.expect(jsonData.data.status).to.eql('closed');",
+											"    pm.expect(jsonData.data).to.have.property('closedAt');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId/close",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId",
+										"close"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item to close"
+										}
+									]
+								},
+								"description": "Close an item listing. Only item owner can close. Sets status to 'closed' and records timestamp."
+							},
+							"response": []
+						},
+						{
+							"name": "Get My Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains my items', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('items');",
+											"    pm.expect(jsonData.data).to.have.property('meta');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/items/my?page=1&limit=20&status=active",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										"my"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										},
+										{
+											"key": "status",
+											"value": "active",
+											"description": "Filter by status: active, closed, reported"
+										}
+									]
+								},
+								"description": "Get authenticated user's items with pagination and status filtering."
+							},
+							"response": []
+						}
+					],
+					"description": "Protected item endpoints - require authentication"
+				},
+				{
+					"name": "Admin Endpoints",
+					"item": [
+						{
+							"name": "Feature Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Item featured successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('isFeatured');",
+											"    pm.expect(jsonData.data.isFeatured).to.be.true;",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"isFeatured\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId/feature",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId",
+										"feature"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item"
+										}
+									]
+								},
+								"description": "Feature or unfeature an item. Admin only. Featured items appear on homepage."
+							},
+							"response": []
+						},
+						{
+							"name": "Unfeature Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Item unfeatured successfully', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.have.property('isFeatured');",
+											"    pm.expect(jsonData.data.isFeatured).to.be.false;",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"isFeatured\": false\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/items/:itemId/feature",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"items",
+										":itemId",
+										"feature"
+									],
+									"variable": [
+										{
+											"key": "itemId",
+											"value": "{{itemId}}",
+											"description": "UUID of the item"
+										}
+									]
+								},
+								"description": "Remove featured status from an item. Admin only."
+							},
+							"response": []
+						}
+					],
+					"description": "Admin-only item management endpoints"
+				}
+			],
+			"description": "Complete item management with CRUD operations, search, filtering, pagination, and geolocation"
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "Public Endpoints",
+					"item": [
+						{
+							"name": "Get All Categories",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains categories array', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('array');",
+											"    if (jsonData.data.length > 0) {",
+											"        pm.environment.set('categoryId', jsonData.data[0].id);",
+											"        pm.environment.set('categorySlug', jsonData.data[0].slug);",
+											"    }",
+											"});",
+											"",
+											"pm.test('Category has required fields', function () {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data.length > 0) {",
+											"        const category = jsonData.data[0];",
+											"        pm.expect(category).to.have.property('id');",
+											"        pm.expect(category).to.have.property('name');",
+											"        pm.expect(category).to.have.property('slug');",
+											"        pm.expect(category).to.have.property('isActive');",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Category by ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains category', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('object');",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"    pm.expect(jsonData.data).to.have.property('name');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"{{categoryId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Category by Slug",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains category with slug', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('object');",
+											"    pm.expect(jsonData.data).to.have.property('slug');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/slug/{{categorySlug}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"slug",
+										"{{categorySlug}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Category Tree",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains categories tree', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/tree",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"tree"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Popular Categories",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains popular categories', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('array');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/popular?limit=5",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"popular"
+									],
+									"query": [
+										{
+											"key": "limit",
+											"value": "5"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin Endpoints",
+					"item": [
+						{
+							"name": "Create Category",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"pm.test('Response contains created category', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('object');",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"    pm.environment.set('newCategoryId', jsonData.data.id);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Test1 Category\",\n  \"slug\": \"test1-category\",\n  \"description\": \"This is a test category\",\n  \"sortOrder\": 99,\n  \"iconUrl\":\"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxATEhUQDxIQEBUSGBUSEhAVDxIPDxUQFRIWFhURFRUYHCggGBslGxUVITEhJSkrLi4uFx8zODMtOCgtLisBCgoKDg0OGxAQGy0lICUtLS4tLTUtLS0rLS0tLS0tLSsuLS0tLS0tLS0tLS0tLS0tLTAuLy0tLS0tLS0tLS8tLf/AABEIAKIBNwMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAAAwQBAgUGB//EAD4QAAIBAgMEBggEBQMFAAAAAAABAgMRBCExEkFRcQUiMmGBsQYTUpGhwdHwFCNCcjNikqLhU4LSFZOys8L/xAAaAQEAAwEBAQAAAAAAAAAAAAAAAQIDBAUG/8QAMxEBAAEDAQQHBwQDAQAAAAAAAAECAxEhBBIxQQUyUXGBkfATQmGhsdHhFCJSwSMz8TT/2gAMAwEAAhEDEQA/APJnuPFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMqLAz6thGYZ9U+73jBvQx6tgzDVoJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXG3aduC1b7khM4FqlhJvcod8s5f0r5tExTVPw9djCq/RT8e77/AIlYWAjbrSnLuvsrwtn8S8Wo5z/Tnq2qr3YiPn9dPk2/B0/Yi+a2n8S/s6Oxl+ou/wAp+n0Y/C0/9On/AER+hHs6P4x5Ji9d/lPnLLwdP2Uv23h/42HsqOz+k/qLnb56/VWqYWz6smu5raX1+JE2uyfXr4tadqn3o/r8fJDOk1rHxj1vetTOaaqeMOii9RVwnz9YRbO9Wa4rMjjwa/CWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASuBLTg32eTm9E+C4smmmauHmxu3qbfW49nrh671qnQUc9W9ZPOT++CyOim3FPBwVXq7nHy5evmuKWREqw3g9QiYYnoSiELYXiITIKq09SVojRJhld8hMkwzicHGXWXVl7SWv7lv8+8xqoidY0ltbv1UaTrHrh2fT4OVUp2ey8pf2y70zPWJxLtoriqM0/8AEbQXAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQFihQ2r6qKylLRye+K+b+ek0xvTjl609f8xvXJojTj9Pj9vOdON2ySsrJLRLJHTGI0h5cxVM5kLJiMEHqvvQpK/JYobyoxV0f3vLKxxVmyF1rcSpKrV1C8cFjBLUiUSnquybIHOnBSTUs9/ffimXmmKoxKu/Vbq3qVWvQlF7MtWrxl7S4Pg1993LMTE4l6lu5FdOY8Y7EAaAAAAAAAAAAAAAAAAAAAAAAAAAAAAN4xeUVk3m3wj9fvcROukGY4y66tsdVWSSSXDuN4xEaOCrO9OVdl2UxhZlTLRLmlWllP74Fam1OtK1hNWVS2xHZf3vJQoNheF5aEs1Sv2mF6eC1g/kVQkxnZtxJpVmrEqNPUmZabu8s4qKlC0st6e9S3NGdVOYaWs01Zhxpd+TWUl38eX1MYnL0ODUkAAAAAAAAAAAAAAAAAAAAAAAAABtBcdFmwSlwjzlfVv4bl98WKOeUXI0jC5Gdk1x87msS5bkZ1atloYT2r+1kWYVU5c/Ey6z8PJCWlunRbwGr5IrKISYxdV+HmgKCSeWdy0YRM1RryXorJBCpXXX93kQtyWcFq+RCIZxc7p2LRwREaqcCst4SVp3suHmVmW1unEZc/EySknxtGXJ6P3v4mNek5ddETNPrx9fBHJWyJGAAAAAAAAAAAAAAAAAAAAAAAAABmfZta+07PlZkVcMJp457G1B6iFpWJT6r+95fOjGaNWI1Ll6Zy5rlGNHYisi7kw5mKXWfh5INaeCz0Y9eSIlSY1T419V+HmiBzZzySXiWzoU0ZmZl0abyCqpiO2/DyITPBPgpa8giGcQuq/veWKY1UJVLIzmcOqijels5WRWZdFNOVKurtp7zOqM6OmnTgJ3im9dHzWTFM5hSYxMwwSgAAAAAAAAAAAAAAAAAAAAAAAAMVXnbglyzf+PiVnivRGmfXrVvh95MEtsQ+q/DzJkhFSq/5JpqZXKMxh6GlLI2ebVGJc/GLrvw8kE01RHFJ0dKzfJeYwiqYWcb2H970ViqJ4SbsxjMOVNll6Yd3o7A1aqfqoOeyk3a2hhf2q1Zx7ScZXs7Ldv59nGcKPSGGqQk/WQnDTtRcd3eWt37dzqVRKl3Z7tvr0zH082MHq+RqwiYSYuXVf3vEtaIzLjVKu/3GNVT0LdGIwni8g1xhBVeZWUw1pfqXepeDVvNMinjMIr5SyWVAAAAAAAAAAAAAAAAAAAAAAABAaVH1pdzS/tT+ZTnPrk0jqx65t8O9S0IlnEPqvw8xPAhWw0NqcYKUYuTUdqTaim9L2TOe5d3KJrjXDai1v1RROmX0boT0V2resrf7Yw+G038jz6umK5j9lMR36/Z0T0NbzmuqfDT7vQUfRDBrOUJVHxlN29yscVfSW01e9juiP+taOjdmp13c9+Z/DoYfonDQ7FGlHv2I397Oau9cr69Uz4y66LVFHVpiO6MK3pN0MsRQcI2U49am9M1+nkzTY9pnZ7sVRw59zLatnjaLc0zx5T2S+SulLa9XsvbvsbFs9q9rWPrvaUbm/nTGc/B8pTaue03Ma5xj4vrvo90UsPRjDLbdnUfGVtOS0Pkdq2ib9ya58PhD6zZtnpsW4ojx+M+vk6dSmmrSSkuDSa9zOV0OVi/RzCTu/VKDf6odR/DL4HVZ27aLelNc4+Ov1cl3Ydnu9aiPDT6PD+mHQccPTc1VTTaShKNpu7yimtXZN7skexs/SVdyqLdVPjDhudF27VM101Tpyn1DxDnc9DLniML0Hki8IQ1nmVlLFHtS74r4N/UiOsivqx3ti6gAAAAAAAAAAAAAAAAAAAAAAAICKp2580/7V9DPnPrk0jqx65y3oPUtBJXeT+94ngQgoSgnapHai9bO013xfyfwODaNmmr99qcVfKXbY2iI/bcjMfR7norpmvT2ZxccVDjf1day436snz2WeDMbtWJ0l7PWjMaw9v0T6RYWu1CM9ip/o1F6qr4Rfa5xujOqmY15MpjDpVZxj2mo82kInQQz6Qp7tqXKPzdl8TKq7THNMUy4CwFJ4z8Uqbvs32dpfxL29ZbS9u/vOmjbqps+y93PqO7mx/S0Rd9rzxj89/LuejpYiDdr2fBrZfhfXwMIqieDXCZkivj8TClBzqSjCK/VKSivey9HEh8b9LOnHiqkpw2pUoXjTaT2Hn1p7Wl21kr6Jd56+x1WrNOapzVPKOPc4tqouXZxEYpjm4MH4dx6tM5jOMPNqjE4X4PJGqiKq8yJSUO0+6K+Lf0IjreCK+rHe3LqAAAAAAAAAAAAAAAAAAAAAAAABFiO3+6K96bv5oznrNKOp4s0XqWgkrPJ/e8SQqMos6/QtWaqKMJbO3e6a2otqLabV9ctTzuk7dM29/GuXf0dcqivczo72IUZLZrwVuPbhzvrHm7czw404PYn4ut0L0tsuNGu9raypYh26/CnUl7XCX6uevPetZzVT4x9leD0sTiqSrYrHUqL9ZWkoRUX3tvaVoxis5N8EdFmmaqZiFanMrelVWWVHDbKf6q9RRfP1cNq/JtGkbNHvVeRES5dbpnFPqyxbhxpYeCh7r7c14NHRTTFMaR5m5HNxukZxppVXSlVk3sxq15OrK9m+1NuW7TI6tms1X69zOGV+7TZo3sOHi8ROfWnJye7gu5Lce/Z2a3ZjFMePN4t3aK7s/unw5KqNWK5Bl0NKjzIkZw363yj7lf/AOhRxmfXrVFfKPH15JC6gAAAAAAAAAAAAAAAAAAAAAAAAR4tdWMvZdnyll52KV8pXt8Zj1p6lrSeohJVeQkhVZVZ0+hn+fT5y/8AXI4+kf8Azz4OvYP90eL10U21GMXKUnaMVa7aTk9XbRN+B87EZe7M4Va2FhLahZwb7cLOLz3ypyXxtfgy2Zp4o0lewHTGJpQ9VKCxErfk1NrYyW6rq8ss1dvu1Oe5YprnMadv4VxMK0MBiakvXV5xdTS9m1BP9NJPKC8G3vbNo3aY3aY09cUxStQ6JT/iSc+KbbT/ANuUfgMrYXqWFhFWjFJLuIHn/Td9Skv5pP3R/wAnp9F/7Z7v7h5/SP8Arjv/AKl5GbyPdeMjRCVqDLqtKkt5EphLQjaCvrLrPxz++RNHVUrnNUti6oQAAAAAAAAAAAAAAAAAAAAAAADKimnF6SViJjMYM4nMKlGVrqWscn9TOme1tVjjC7huja1X+HCTT/W+pC3G71XK5zXdts29JnPdq6LeyXa+EY73Vwvoi8nWq/uhCN+Vpy/4nBX0pPuU+fr+3ZR0dHvVeS3/ANEoUdmcXOU4yik5TW/qvKKS38Dku7XduxNNU6Oq1s1u3MTTGq6naUZWUtnavFu11KEoPPlO/h4nLRVicumqMxh0qWJhWj6qooTspbO3+XXg9lvai757l1G7b2b5ieDDEw5/R7bnB/yyv4pHO6HXIAABxvSHo9V5U4ObhZVJJ2TV06as14nTs1+qzM1Uw59os03YimZefxXovXS6koVcnfWnK+5JO6+J6lvpSietEx83nV9H1x1Zz8nFr4edNqNSMoN5pSVm1xXE7rd6i5GaJy47lqu31ow3izZkw4bUlHdrLhs8GRMZnCc7sZWZu7NGUMAAAAAAAAAAAAAAAAAAAAAAAAAABa6PnTjVjVnGMllFtq+y9088lwv9Dz+kbNVdvepnhxjtj8O7YL1NFe7Vz4T67Xtoyuro+de8xUmlqBRxUNpWjlmpK+l4yTtyysWQip1rvZa2Zey+HFPeuXjYpMYXict5wTVpJNcGrohKfBv8xcpce4lEumyBDLFRs2rySzcoq8UlHafW0bUc7J3tuLRRMqzVEJyqzmY2SdVJNNxjJNXWTlKNk+HZLxwVninpQa1fgRIV6MJx2ZxjOL1jJKS9zJiZicwTETGJeY6b6BjTi6tGVkk26cpZWWb2ZPyfvR6ezdI1xO7c1+PP8vO2jYaZjeo0+n4cbDw2Y3falrxS3I9yiMazxeNXOZxHCGxZUAAAAAAAAAAAAAAAAAAAAAAAAAADMZf5QJh2uhelNi1ObvF5Ql5Qffwe/TW1/B2/Ytyd+jh9Pw9rYts343K+P1/L0iaa4pnlvSQ1KHDPzJyjCvVpqStJX+DT4p6p96JEL2o63nHil11zS7XNZ9z1ImnsTFXako1VtRlGStaXWyaSyTlwy+QpjXEpqnTLWvK7kqs9pNVYxdOal+YqiVJxc7LacYyu6aTW1lnm9v20zow/dVGpKpN7WwtmM5VJPaVns1FstXfWbst6Wr5kTWtupajnLtzb/lj+XD3LNrubZnwXb0sPlZJRXC1l4IZMLVOFu8qkq1FFXYHk+lekfWvLsLT+drR/tXx14Hu7BsW7/kr48o/t4u3bXvf46PGf6cxu56rzQAAAAAAAAAAAAAAAAAAAAAAAAAAAADKe55p6ocdJPjDq9G9LSp5TblH2s3Jd0lq+evPU8Xa+jveteX2etsvSHu3fP7vS4fFQmk4tO+azTT5PeeRMTD1YmJb1KSfc+JGUoVQfcTlGGj6PjfbTlGWd3FuN763tv0z1yG8YFhdnNLN6yveT5t5vxJyYbxoPfl5kZMJ4U0vqRlLYCpjOkIU1dtfK/BcX3ItRRVVOIhWquKYzMvM9I9ISq9q8Yez+qX7uC7vfwXu7J0fFv99zj2djxdq26bn7bfDtUJSuem8/DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATsBPQxEou8HsN5tawb74/NWfec1/ZLV7WqNe1vZ2m5Z0pnMdjr4Xp5rKon+5dePu7S5ZnkXujLtPV1+r1LXSNurSrT6ebqYfpanPRpvgpJvxWqOCu3VROKow7qblNUZicrSxMOPwZTC+YZ/EQ4r4jBlq8VDi34MYMqeI6apRy2lfhfal/TG7NbdmuvqxMs671FHWnDlYvpucsoKy9qWS8Ip5+L8D0bPRdc63Jx85efd6SpjSiM/RyalVt7Tbk/ae5cEtF4HrWbFuzGKI+7y7t65dnNc+HJG2bMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMDMpX7ST5oTrxI01hvGrbRzj+2pKK9yZjOzWZ40x5NYv3o4VT5tvxEvbq/wDen9Sn6Ox/GF/1V/8Al68mk537V5fuk5+ZpTs9qnhTHkzm9dnjVPmwp7lZckassNWwkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==\"\n//   \"parentId\":\"480ae4e4-c546-4169-b467-9b23ab07fd89\" // optinal\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Category",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains updated category', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data).to.be.an('object');",
+											"    pm.expect(jsonData.data).to.have.property('id');",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Test Category\",\n  \"description\": \"This is an updated test category\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/{{newCategoryId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"{{newCategoryId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Category",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response confirms deletion', function () {",
+											"    const jsonData = pm.response.json();",
+											"    pm.expect(jsonData.message).to.exist;",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/{{newCategoryId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"{{newCategoryId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Dynamic category management with hierarchical structure, slug-based URLs, and admin controls"
+		},
+		{
+			"name": "Favorites",
+			"item": [
+				{
+					"name": "Add Item to Favorites",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response confirms favorite added', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('favorite');",
+									"    pm.expect(jsonData.data).to.have.property('message');",
+									"});",
+									"",
+									"pm.test('Favorite has required fields', function () {",
+									"    const jsonData = pm.response.json();",
+									"    const favorite = jsonData.data.favorite;",
+									"    pm.expect(favorite).to.have.property('userId');",
+									"    pm.expect(favorite).to.have.property('itemId');",
+									"    pm.expect(favorite).to.have.property('createdAt');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/favorites/{{itemId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"favorites",
+								"{{itemId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Item from Favorites",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response confirms favorite removed', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('message');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/favorites/{{itemId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"favorites",
+								"{{itemId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Favorites",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains items array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('items');",
+									"    pm.expect(jsonData.data.items).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination metadata', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('meta');",
+									"    pm.expect(jsonData.data.meta).to.have.property('page');",
+									"    pm.expect(jsonData.data.meta).to.have.property('limit');",
+									"    pm.expect(jsonData.data.meta).to.have.property('total');",
+									"    pm.expect(jsonData.data.meta).to.have.property('totalPages');",
+									"});",
+									"",
+									"pm.test('Favorite items have required fields', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.items.length > 0) {",
+									"        const item = jsonData.data.items[0];",
+									"        pm.expect(item).to.have.property('id');",
+									"        pm.expect(item).to.have.property('title');",
+									"        pm.expect(item).to.have.property('favoriteInfo');",
+									"        pm.expect(item.favoriteInfo).to.have.property('favoritedAt');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/favorites?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"favorites"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Check if Item is Favorited",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains favorite status', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('itemId');",
+									"    pm.expect(jsonData.data).to.have.property('isFavorited');",
+									"    pm.expect(jsonData.data.isFavorited).to.be.a('boolean');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/favorites/{{itemId}}/check",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"favorites",
+								"{{itemId}}",
+								"check"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Favorite Count for Item",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains favorite count', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('itemId');",
+									"    pm.expect(jsonData.data).to.have.property('count');",
+									"    pm.expect(jsonData.data.count).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/favorites/{{itemId}}/count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"favorites",
+								"{{itemId}}",
+								"count"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Favorite items management - add, remove, and view favorite items with automatic count tracking"
+		},
+		{
+			"name": "Offers",
+			"item": [
+				{
+					"name": "Create Offer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains offer', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('offer');",
+									"    pm.expect(jsonData.data).to.have.property('message');",
+									"});",
+									"",
+									"pm.test('Offer has required fields', function () {",
+									"    const jsonData = pm.response.json();",
+									"    const offer = jsonData.data.offer;",
+									"    pm.expect(offer).to.have.property('id');",
+									"    pm.expect(offer).to.have.property('itemId');",
+									"    pm.expect(offer).to.have.property('fromUserId');",
+									"    pm.expect(offer).to.have.property('toUserId');",
+									"    pm.expect(offer).to.have.property('status');",
+									"    pm.expect(offer.status).to.equal('pending');",
+									"    pm.environment.set('offerId', offer.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"itemId\": \"{{itemId}}\",\n  \"toUserId\": \"{{userId}}\",\n  \"note\": \"I'm interested in this item. Would you like to exchange?\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/offers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Received Offers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains offers array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('items');",
+									"    pm.expect(jsonData.data.items).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination metadata', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('meta');",
+									"    pm.expect(jsonData.data.meta).to.have.property('page');",
+									"    pm.expect(jsonData.data.meta).to.have.property('limit');",
+									"    pm.expect(jsonData.data.meta).to.have.property('total');",
+									"    pm.expect(jsonData.data.meta).to.have.property('totalPages');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/received?page=1&limit=20&status=pending",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"received"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "status",
+									"value": "pending",
+									"description": "Optional: pending, accepted, rejected, cancelled"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Sent Offers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains offers array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('items');",
+									"    pm.expect(jsonData.data.items).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination metadata', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('meta');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/sent?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"sent"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Offer by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains offer', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('offer');",
+									"    pm.expect(jsonData.data.offer).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/{{offerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"{{offerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept Offer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Offer was accepted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.offer).to.have.property('status');",
+									"    pm.expect(jsonData.data.offer.status).to.equal('accepted');",
+									"});",
+									"",
+									"pm.test('Success message mentions reputation points', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('30 reputation points');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/{{offerId}}/accept",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"{{offerId}}",
+								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Offer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Offer was rejected', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.offer).to.have.property('status');",
+									"    pm.expect(jsonData.data.offer.status).to.equal('rejected');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/{{offerId}}/reject",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"{{offerId}}",
+								"reject"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Offer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Offer was cancelled', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.offer).to.have.property('status');",
+									"    pm.expect(jsonData.data.offer.status).to.equal('cancelled');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/{{offerId}}/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"{{offerId}}",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Offer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response confirms deletion', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('message');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/offers/{{offerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"offers",
+								"{{offerId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Offer management system - create, accept, reject offers with automatic reputation point rewards (30 points for both users when accepted)"
+		},
+		{
+			"name": "Requests",
+			"item": [
+				{
+					"name": "Create Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Response contains request', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('request');",
+									"    pm.environment.set('requestId', jsonData.data.request.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"title\": \"Looking for a laptop\",\n  \"description\": \"I need a laptop for programming. Preferably with good specs.\",\n  \"city\": \"Cairo\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/requests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Requests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests?page=1&limit=20&city=Cairo&status=active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "city",
+									"value": "Cairo"
+								},
+								{
+									"key": "status",
+									"value": "active",
+									"description": "active, fulfilled, closed"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Requests",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/my?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"my"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Request by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/{{requestId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"{{requestId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated: Looking for a gaming laptop\",\n  \"description\": \"Updated description with more details\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/{{requestId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"{{requestId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Close Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/{{requestId}}/close",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"{{requestId}}",
+								"close"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Matching Items",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response contains matches', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('matches');",
+									"    pm.expect(jsonData.data).to.have.property('count');",
+									"    pm.expect(jsonData.data.matches).to.be.an('array');",
+									"});",
+									"pm.test('Matches have score', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.matches.length > 0) {",
+									"        pm.expect(jsonData.data.matches[0]).to.have.property('matchScore');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/{{requestId}}/matches?limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"{{requestId}}",
+								"matches"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/requests/{{requestId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"requests",
+								"{{requestId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Request management system with intelligent item matching - users can create requests for items they need, and get matched with available items based on category, keywords, and location"
+		},
+		{
+			"name": "Reports",
+			"item": [
+				{
+					"name": "Create Report",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Response contains report', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('report');",
+									"    pm.expect(jsonData.data.report).to.have.property('id');",
+									"    pm.environment.set('reportId', jsonData.data.report.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"targetType\": \"item\",\n  \"targetId\": \"{{itemId}}\",\n  \"reason\": \"This item contains inappropriate content that violates community guidelines.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reports",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Reports",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reports/my?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"my"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Report system for flagging inappropriate items, users, or messages - prevents duplicate reports and self-reporting with validation"
+		},
+		{
+			"name": "Upload",
+			"item": [
+				{
+					"name": "Upload Single Image",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains image URL', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('url');",
+									"    pm.expect(jsonData.data.url).to.be.a('string');",
+									"    ",
+									"    // Save uploaded image URL",
+									"    pm.environment.set('uploadedImageUrl', jsonData.data.url);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "image",
+									"description": "Image file (JPEG, PNG, WEBP - max 5MB)",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "folder",
+									"value": "general",
+									"description": "Optional folder name (default: general)",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/upload/image",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"upload",
+								"image"
+							]
+						},
+						"description": "Upload single image. Requires authentication. Accepts JPEG, PNG, WEBP up to 5MB."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Multiple Images",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains images array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('images');",
+									"    pm.expect(jsonData.data.images).to.be.an('array');",
+									"    pm.expect(jsonData.data.images.length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "images",
+									"description": "Image files (max 10 files, each max 5MB)",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "images",
+									"description": "Add more images (same key name)",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "folder",
+									"value": "general",
+									"description": "Optional folder name (default: general)",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/upload/images",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"upload",
+								"images"
+							]
+						},
+						"description": "Upload multiple images (max 10). Requires authentication. Each file max 5MB, accepts JPEG, PNG, WEBP."
+					},
+					"response": []
+				}
+			],
+			"description": "Image upload endpoints with file validation and storage"
+		},
+		{
+			"name": "Chats",
+			"item": [
+				{
+					"name": "Create or Get Chat",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains chat data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data).to.have.property('itemId');",
+									"    pm.expect(jsonData.data).to.have.property('buyerId');",
+									"    pm.expect(jsonData.data).to.have.property('sellerId');",
+									"    pm.expect(jsonData.data).to.have.property('item');",
+									"    pm.expect(jsonData.data).to.have.property('buyer');",
+									"    pm.expect(jsonData.data).to.have.property('seller');",
+									"    ",
+									"    // Save chatId for later use",
+									"    pm.environment.set('chatId', jsonData.data.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"itemId\": \"{{itemId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/chats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats"
+							]
+						},
+						"description": "Create a new chat or get existing chat for an item. One chat per item per buyer-seller pair. Cannot chat with yourself."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User's Chats",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains chat list', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    pm.expect(jsonData.pagination).to.have.property('total');",
+									"    pm.expect(jsonData.pagination).to.have.property('page');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "20",
+									"description": "Chats per page (default: 20)"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Search in messages or item titles",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all chats for the authenticated user with pagination. Includes last message preview and unread count."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Chat by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains chat details', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data.item).to.be.an('object');",
+									"    pm.expect(jsonData.data.buyer).to.have.property('lastActive');",
+									"    pm.expect(jsonData.data.seller).to.have.property('lastActive');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/{{chatId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"{{chatId}}"
+							]
+						},
+						"description": "Get a specific chat with full details. Only accessible by participants (buyer or seller)."
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains message data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('id');",
+									"    pm.expect(jsonData.data).to.have.property('body');",
+									"    pm.expect(jsonData.data).to.have.property('type');",
+									"    pm.expect(jsonData.data).to.have.property('chatId');",
+									"    pm.expect(jsonData.data).to.have.property('sender');",
+									"    pm.expect(jsonData.data.isEdited).to.be.false;",
+									"    pm.expect(jsonData.data.isDeleted).to.be.false;",
+									"    ",
+									"    // Save messageId for later use",
+									"    pm.environment.set('messageId', jsonData.data.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"chatId\": \"{{chatId}}\",\n  \"body\": \"Hello! Is this item still available?\",\n  \"type\": \"text\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/messages",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"messages"
+							]
+						},
+						"description": "Send a message in a chat (REST API alternative). For real-time messaging, use WebSocket (Socket.IO)."
+					},
+					"response": []
+				},
+				{
+					"name": "Send Image Message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains image message', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data.type).to.equal('image');",
+									"    pm.expect(jsonData.data).to.have.property('imageUrl');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"chatId\": \"{{chatId}}\",\n  \"body\": \"Here is a photo of the item\",\n  \"type\": \"image\",\n  \"imageUrl\": \"{{uploadedImageUrl}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/messages",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"messages"
+							]
+						},
+						"description": "Send a message with an image. Upload the image first using the Upload endpoint, then use the returned URL."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Chat Messages",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains messages', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    ",
+									"    if (jsonData.data.length > 0) {",
+									"        const message = jsonData.data[0];",
+									"        pm.expect(message).to.have.property('id');",
+									"        pm.expect(message).to.have.property('body');",
+									"        pm.expect(message).to.have.property('sender');",
+									"        pm.expect(message).to.have.property('createdAt');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/{{chatId}}/messages?page=1&limit=50",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"{{chatId}}",
+								"messages"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Messages per page (default: 50)"
+								},
+								{
+									"key": "before",
+									"value": "",
+									"description": "ISO date string for cursor-based pagination",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get message history for a chat with pagination. Only accessible by participants."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Messages as Read",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains count', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('count');",
+									"    pm.expect(jsonData.data.count).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/{{chatId}}/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"{{chatId}}",
+								"read"
+							]
+						},
+						"description": "Mark all unread messages in a chat as read. Updates read receipts and resets unread count."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Unread Count",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains total unread', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('totalUnread');",
+									"    pm.expect(jsonData.data.totalUnread).to.be.a('number');",
+									"    pm.expect(jsonData.data.totalUnread).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/unread-count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"unread-count"
+							]
+						},
+						"description": "Get total unread messages count across all chats for the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Edit Message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Message is edited', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data.body).to.equal('Updated message content');",
+									"    pm.expect(jsonData.data.isEdited).to.be.true;",
+									"    pm.expect(jsonData.data).to.have.property('editedAt');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"body\": \"Updated message content\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/messages/{{messageId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"messages",
+								"{{messageId}}"
+							]
+						},
+						"description": "Edit a message (within 15 minutes of sending). Only the sender can edit their own messages."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Message is deleted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"    pm.expect(jsonData.data.isDeleted).to.be.true;",
+									"    pm.expect(jsonData.data.body).to.equal('This message has been deleted');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/chats/messages/{{messageId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"chats",
+								"messages",
+								"{{messageId}}"
+							]
+						},
+						"description": "Soft delete a message. Only the sender can delete their own messages. The message is marked as deleted but not removed from the database."
+					},
+					"response": []
+				}
+			],
+			"description": "Real-time chat system endpoints. For real-time messaging, use Socket.IO WebSocket connection.\n\n**WebSocket Connection:**\n```javascript\nconst socket = io('http://localhost:3000', {\n  auth: { token: 'your-jwt-token' }\n});\n\nsocket.emit('join_chat', { chatId: 'chat-uuid' });\nsocket.emit('send_message', {\n  chatId: 'chat-uuid',\n  body: 'Hello!',\n  type: 'text'\n});\n\nsocket.on('new_message', (data) => {\n  console.log('New message:', data.message);\n});\n```\n\n**Features:**\n- Real-time messaging via WebSocket\n- Text and image messages\n- Typing indicators\n- Read receipts\n- Online status\n- Message editing (within 15 minutes)\n- Message deletion (soft delete)\n- Unread counts\n- Message history with pagination"
+		},
+		{
+			"name": "Badges",
+			"item": [
+				{
+					"name": "Get All Badges (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/badges",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"badges"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Badges",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/badges/my-badges",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"badges",
+								"my-badges"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Badges by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/badges/user/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"badges",
+								"user",
+								"{{userId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Challenges",
+			"item": [
+				{
+					"name": "Get Active Challenges (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/challenges",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"challenges"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Challenge Progress",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/challenges/my-progress",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"challenges",
+								"my-progress"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Points",
+			"item": [
+				{
+					"name": "Get My Points Balance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Balance is a number', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.balance).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/points/balance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"points",
+								"balance"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Points History",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/points/history?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"points",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "type",
+									"value": "earned",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem Points (Unlock Badge)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"redemptionType\": \"unlock_badge\",\n  \"badgeId\": \"{{badgeId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/points/redeem",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"points",
+								"redeem"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem Points (Feature Item)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"redemptionType\": \"feature_item\",\n  \"itemId\": \"{{itemId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/points/redeem",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"points",
+								"redeem"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Leaderboard (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/points/leaderboard?limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"points",
+								"leaderboard"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Admin - CRM System",
+					"item": [
+						{
+							"name": "Dashboard & Analytics",
+							"item": [
+								{
+									"name": "Get Dashboard Stats",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/dashboard/stats",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"dashboard",
+												"stats"
+											]
+										},
+										"description": "Get comprehensive platform statistics including users, items, offers, reports, engagement, and gamification metrics."
+									},
+									"response": []
+								},
+								{
+									"name": "Get Growth Analytics",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/dashboard/growth?days=30",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"dashboard",
+												"growth"
+											],
+											"query": [
+												{
+													"key": "days",
+													"value": "30",
+													"description": "Number of days for growth analysis"
+												}
+											]
+										},
+										"description": "Get daily user and item growth data over specified period."
+									},
+									"response": []
+								},
+								{
+									"name": "Get Recent Activity",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/dashboard/activity?limit=20",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"dashboard",
+												"activity"
+											],
+											"query": [
+												{
+													"key": "limit",
+													"value": "20",
+													"description": "Number of activities to return"
+												}
+											]
+										},
+										"description": "Get recent platform activity across users, items, offers, and reports."
+									},
+									"response": []
+								},
+								{
+									"name": "Get Top Users",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/dashboard/top-users?limit=10",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"dashboard",
+												"top-users"
+											],
+											"query": [
+												{
+													"key": "limit",
+													"value": "10",
+													"description": "Number of top users to return"
+												}
+											]
+										},
+										"description": "Get top users ranked by reputation score."
+									},
+									"response": []
+								},
+								{
+									"name": "Get Category Stats",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/dashboard/categories",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"dashboard",
+												"categories"
+											]
+										},
+										"description": "Get statistics for the most popular categories."
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "User Management",
+							"item": [
+								{
+									"name": "Get All Users",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users?page=1&limit=20",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users"
+											],
+											"query": [
+												{
+													"key": "page",
+													"value": "1",
+													"description": "Page number"
+												},
+												{
+													"key": "limit",
+													"value": "20",
+													"description": "Items per page"
+												},
+												{
+													"key": "role",
+													"value": "user",
+													"description": "Filter by role",
+													"disabled": true
+												},
+												{
+													"key": "isVerified",
+													"value": "true",
+													"description": "Filter by verification",
+													"disabled": true
+												},
+												{
+													"key": "search",
+													"value": "",
+													"description": "Search by name/email/phone",
+													"disabled": true
+												},
+												{
+													"key": "city",
+													"value": "",
+													"description": "Filter by city",
+													"disabled": true
+												}
+											]
+										},
+										"description": "Retrieve all users with pagination, filtering, and search."
+									},
+									"response": []
+								},
+								{
+									"name": "Get User Details",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}"
+											]
+										},
+										"description": "Get comprehensive details about a specific user."
+									},
+									"response": []
+								},
+								{
+									"name": "Get User Activity",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}/activity?limit=50",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}",
+												"activity"
+											],
+											"query": [
+												{
+													"key": "limit",
+													"value": "50"
+												}
+											]
+										},
+										"description": "Get chronological timeline of user activities."
+									},
+									"response": []
+								},
+								{
+									"name": "Suspend User",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"reason\": \"Violating community guidelines - spam posting\",\n  \"duration\": 7\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}/suspend",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}",
+												"suspend"
+											]
+										},
+										"description": "Suspend user. Duration in days (omit for permanent)."
+									},
+									"response": []
+								},
+								{
+									"name": "Unsuspend User",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}/unsuspend",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}",
+												"unsuspend"
+											]
+										},
+										"description": "Remove active suspension from user."
+									},
+									"response": []
+								},
+								{
+									"name": "Update User Role",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "PATCH",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"role\": \"admin\"\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}/role",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}",
+												"role"
+											]
+										},
+										"description": "Promote to admin or demote to user."
+									},
+									"response": []
+								},
+								{
+									"name": "Delete User",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "DELETE",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/users/{{userId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"users",
+												"{{userId}}"
+											]
+										},
+										"description": "Permanently delete user (cannot delete admins)."
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Content Moderation",
+							"item": [
+								{
+									"name": "Get Flagged Items",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/content/flagged?page=1&limit=20&status=reported",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"content",
+												"flagged"
+											],
+											"query": [
+												{
+													"key": "page",
+													"value": "1"
+												},
+												{
+													"key": "limit",
+													"value": "20"
+												},
+												{
+													"key": "status",
+													"value": "reported",
+													"description": "reported , pending , active , closed"
+												}
+											]
+										},
+										"description": "Get items flagged for review."
+									},
+									"response": []
+								},
+								{
+									"name": "Get All Items (Admin)",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/content/items?page=1&limit=20",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"content",
+												"items"
+											],
+											"query": [
+												{
+													"key": "page",
+													"value": "1"
+												},
+												{
+													"key": "limit",
+													"value": "20"
+												}
+											]
+										},
+										"description": "Get all items with admin filters."
+									},
+									"response": []
+								},
+								{
+									"name": "Approve Item",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"notes\": \"Reviewed - no violations found\"\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/content/{{itemId}}/approve",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"content",
+												"{{itemId}}",
+												"approve"
+											]
+										},
+										"description": "Approve flagged item."
+									},
+									"response": []
+								},
+								{
+									"name": "Remove Item",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"reason\": \"Violates community guidelines\",\n  \"notifyOwner\": true\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/content/{{itemId}}/remove",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"content",
+												"{{itemId}}",
+												"remove"
+											]
+										},
+										"description": "Remove item (soft delete)."
+									},
+									"response": []
+								},
+								{
+									"name": "Toggle Feature Item",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "PATCH",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"featured\": true\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/content/{{itemId}}/feature",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"content",
+												"{{itemId}}",
+												"feature"
+											]
+										},
+										"description": "Feature or unfeature item."
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Reports Management",
+							"item": [
+								{
+									"name": "Get Report Statistics",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/reports/statistics",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"reports",
+												"statistics"
+											]
+										},
+										"description": "Get overall report statistics."
+									},
+									"response": []
+								},
+								{
+									"name": "Get All Reports",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/reports?page=1&limit=20",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"reports"
+											],
+											"query": [
+												{
+													"key": "page",
+													"value": "1"
+												},
+												{
+													"key": "limit",
+													"value": "20"
+												},
+												{
+													"key": "resolved",
+													"value": "false",
+													"disabled": true
+												}
+											]
+										},
+										"description": "Get all reports with filters."
+									},
+									"response": []
+								},
+								{
+									"name": "Get Report Details",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/reports/{{reportId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"reports",
+												"{{reportId}}"
+											]
+										},
+										"description": "Get detailed report information."
+									},
+									"response": []
+								},
+								{
+									"name": "Resolve Report",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"action\": \"removed\",\n  \"adminNotes\": \"Content violates guidelines\"\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/reports/{{reportId}}/resolve",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"reports",
+												"{{reportId}}",
+												"resolve"
+											]
+										},
+										"description": "Resolve report with action."
+									},
+									"response": []
+								},
+								{
+									"name": "Reject Report",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"adminNotes\": \"No violation found\"\n}"
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/reports/{{reportId}}/reject",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"reports",
+												"{{reportId}}",
+												"reject"
+											]
+										},
+										"description": "Reject report without action."
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Audit Logs",
+							"item": [
+								{
+									"name": "Get Audit Logs",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{accessToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/admin/crm/audit-logs?page=1&limit=50",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"crm",
+												"audit-logs"
+											],
+											"query": [
+												{
+													"key": "page",
+													"value": "1"
+												},
+												{
+													"key": "limit",
+													"value": "50"
+												}
+											]
+										},
+										"description": "Get admin action audit logs."
+									},
+									"response": []
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Admin - Point Rules",
+					"item": [
+						{
+							"name": "Create Point Rule",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.id) {",
+											"        pm.environment.set('pointRuleId', jsonData.data.id);",
+											"        console.log('Saved pointRuleId:', jsonData.data.id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Email Verification Reward\",\n  \"eventType\": \"EMAIL_VERIFIED\",\n  \"points\": 20,\n  \"description\": \"Points awarded when user verifies their email\",\n  \"maxPerDay\": 1\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Point Rules",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules?active=true",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules"
+									],
+									"query": [
+										{
+											"key": "active",
+											"value": "true"
+										},
+										{
+											"key": "eventType",
+											"value": "ITEM_POSTED",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Point Rule by ID",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules/{{pointRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules",
+										"{{pointRuleId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Point Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"points\": 25,\n  \"description\": \"Updated: Enhanced reward for email verification\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules/{{pointRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules",
+										"{{pointRuleId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Toggle Point Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules/{{pointRuleId}}/toggle",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules",
+										"{{pointRuleId}}",
+										"toggle"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Point Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/point-rules/{{pointRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"point-rules",
+										"{{pointRuleId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin - Badge Rules",
+					"item": [
+						{
+							"name": "Create Badge Rule (Auto)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.id) {",
+											"        pm.environment.set('badgeRuleId', jsonData.data.id);",
+											"        console.log('Saved badgeRuleId:', jsonData.data.id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"badgeId\": \"{{badgeId}}\",\n  \"type\": \"auto\",\n  \"criteria\": {\n    \"emailVerified\": true,\n    \"itemsPosted\": 1\n  }\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Badge Rule (Redeemable)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"badgeId\": \"{{premiumBadgeId}}\",\n  \"type\": \"redeemable\",\n  \"criteria\": {},\n  \"pointCost\": 100\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Badge Rules",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules?active=true",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules"
+									],
+									"query": [
+										{
+											"key": "active",
+											"value": "true"
+										},
+										{
+											"key": "type",
+											"value": "auto",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Badge Rule by ID",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules/{{badgeRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules",
+										"{{badgeRuleId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Badge Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"criteria\": {\n    \"emailVerified\": true,\n    \"itemsPosted\": 5,\n    \"ratingAvg\": 4.0\n  }\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules/{{badgeRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules",
+										"{{badgeRuleId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Toggle Badge Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules/{{badgeRuleId}}/toggle",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules",
+										"{{badgeRuleId}}",
+										"toggle"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Badge Rule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/badge-rules/{{badgeRuleId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"badge-rules",
+										"{{badgeRuleId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin - Challenges",
+					"item": [
+						{
+							"name": "Create Challenge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.id) {",
+											"        pm.environment.set('challengeId', jsonData.data.id);",
+											"        console.log('Saved challengeId:', jsonData.data.id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Post 5 Items This Week\",\n  \"description\": \"Post at least 5 items to earn bonus points!\",\n  \"eventType\": \"ITEM_POSTED\",\n  \"targetCount\": 5,\n  \"rewardPoints\": 100,\n  \"weekNumber\": 1,\n  \"startDate\": \"2025-01-15T00:00:00Z\",\n  \"endDate\": \"2025-01-21T23:59:59Z\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Challenges",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges?active=true",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges"
+									],
+									"query": [
+										{
+											"key": "active",
+											"value": "true"
+										},
+										{
+											"key": "weekNumber",
+											"value": "1",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Challenge by ID",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges/{{challengeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges",
+										"{{challengeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Challenge",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"targetCount\": 10,\n  \"rewardPoints\": 200\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges/{{challengeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges",
+										"{{challengeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Challenge",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges/{{challengeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges",
+										"{{challengeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Challenge Stats",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges/{{challengeId}}/stats",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges",
+										"{{challengeId}}",
+										"stats"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Clone Challenge",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"weekNumber\": 2,\n  \"startDate\": \"2025-01-22T00:00:00Z\",\n  \"endDate\": \"2025-01-28T23:59:59Z\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/gamification/challenges/{{challengeId}}/clone",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"gamification",
+										"challenges",
+										"{{challengeId}}",
+										"clone"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin - Badges (CRUD)",
+					"item": [
+						{
+							"name": "Create Badge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201', function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"",
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.id) {",
+											"        pm.environment.set('badgeId', jsonData.data.id);",
+											"        console.log('Saved badgeId:', jsonData.data.id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Verified User\",\n  \"description\": \"Email verified and active account\",\n  \"iconUrl\": \"https://example.com/badges/verified.png\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/badges/admin",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"badges",
+										"admin"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Badge by ID",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/badges/admin/{{badgeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"badges",
+										"admin",
+										"{{badgeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Badge",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"description\": \"Updated: Email verified user badge\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/badges/admin/{{badgeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"badges",
+										"admin",
+										"{{badgeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Badge",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/badges/admin/{{badgeId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"badges",
+										"admin",
+										"{{badgeId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Users with Badges",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/badges/admin/users-with-badges",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"badges",
+										"admin",
+										"users-with-badges"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin - Points Management",
+					"item": [
+						{
+							"name": "Add Points to User",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{userId}}\",\n  \"type\": \"earned\",\n  \"amount\": 50,\n  \"reason\": \"Admin bonus reward\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/points/admin/add",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"points",
+										"admin",
+										"add"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Deduct Points from User",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": \"{{userId}}\",\n  \"amount\": 25,\n  \"reason\": \"Admin penalty\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/points/admin/deduct",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"points",
+										"admin",
+										"deduct"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get User Points Balance",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/points/admin/user/{{userId}}/balance",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"points",
+										"admin",
+										"user",
+										"{{userId}}",
+										"balance"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get User Points History",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{accessToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/points/admin/user/{{userId}}/history?page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"points",
+										"admin",
+										"user",
+										"{{userId}}",
+										"history"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										},
+										{
+											"key": "type",
+											"value": "earned",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "Get My Notifications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "unreadOnly",
+									"value": "true",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get user's notifications with pagination. Can filter by unread only."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Unread Count",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications/unread-count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications",
+								"unread-count"
+							]
+						},
+						"description": "Get count of unread notifications"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications",
+								"{{notificationId}}",
+								"read"
+							]
+						},
+						"description": "Mark a specific notification as read"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark All Notifications as Read",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications/read-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications",
+								"read-all"
+							]
+						},
+						"description": "Mark all user's notifications as read"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications/{{notificationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications",
+								"{{notificationId}}"
+							]
+						},
+						"description": "Delete a specific notification"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Read Notifications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/notifications/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"notifications",
+								"read"
+							]
+						},
+						"description": "Delete all read notifications for the user"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Response has status OK', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql('OK');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Health check endpoint to verify API is running"
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"const baseUrl = pm.environment.get('baseUrl');",
+					"if (!baseUrl) {",
+					"    pm.environment.set('baseUrl', 'http://localhost:3000');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"pm.test('Response time is less than 5000ms', function () {",
+					"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+					"});",
+					"",
+					"pm.test('Response has valid JSON', function () {",
+					"    pm.response.to.have.jsonBody();",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://mohtaaj.onrender.com"
+		},
+		{
+			"key": "accessToken",
+			"value": ""
+		},
+		{
+			"key": "refreshToken",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "resetToken",
+			"value": ""
+		},
+		{
+			"key": "uploadedImageUrl",
+			"value": ""
+		},
+		{
+			"key": "testEmail",
+			"value": "fadyzarif2000@gmail.com"
+		},
+		{
+			"key": "itemId",
+			"value": ""
+		}
+	]
+}

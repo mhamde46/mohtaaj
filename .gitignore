@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.example
+.env.local
+.env.*.local
+.claude
+# Build output
+dist/
+build/
+*.js.map
+*.d.ts.map
+
+# Testing
+coverage/
+*.lcov
+.nyc_output
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+pino-*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Prisma
+# Note: migrations should be committed to ensure deployments work correctly
+
+# Temporary files
+tmp/
+temp/
+*.tmp

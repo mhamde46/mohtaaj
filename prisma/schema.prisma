@@ -1,0 +1,561 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum ItemStatus {
+  pending   // Awaiting admin approval
+  active    // Approved and visible
+  closed    // Closed by owner
+  reported  // Flagged by users
+}
+
+enum ItemCondition {
+  new
+  like_new
+  good
+  fair
+  poor
+}
+
+// ItemCategory enum removed - now using Category model for dynamic categories
+
+enum OfferStatus {
+  pending
+  accepted
+  rejected
+  cancelled
+}
+
+enum RequestStatus {
+  active
+  fulfilled
+  closed
+}
+
+enum MessageType {
+  text
+  image
+  system
+}
+
+enum PointType {
+  earned
+  spent
+  bonus
+  penalty
+}
+
+enum ReportTargetType {
+  item
+  user
+  message
+}
+
+enum ReferralStatus {
+  pending
+  completed
+  expired
+}
+
+enum NotificationType {
+  new_message
+  new_offer
+  offer_accepted
+  offer_rejected
+  item_favorited
+  new_rating
+  badge_earned
+  challenge_completed
+  points_earned
+  request_fulfilled
+  system
+}
+
+enum BadgeType {
+  auto
+  redeemable
+  challenge
+}
+
+model TokenBlacklist {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([token])
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("token_blacklist")
+}
+
+model User {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   @db.VarChar(100)
+  phone           String   @unique @db.VarChar(20)
+  email           String   @unique @db.VarChar(255)
+  passwordHash    String   @map("password_hash") @db.VarChar(255)
+  city            String   @db.VarChar(100)
+  country         String   @db.VarChar(100)
+  avatarUrl       String?  @map("avatar_url") @db.Text
+  ratingAvg       Decimal  @default(0.00) @map("rating_avg") @db.Decimal(3, 2)
+  reputationScore Int      @default(0) @map("reputation_score")
+  isVerified      Boolean  @default(false) @map("is_verified")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  lastActive      DateTime @default(now()) @map("last_active") @db.Timestamp(6)
+  role            UserRole @default(user)
+
+  // Relations
+  items              Item[]         @relation("UserItems")
+  chatsBuyer         Chat[]         @relation("ChatBuyer")
+  chatsSeller        Chat[]         @relation("ChatSeller")
+  messagesSent       Message[]      @relation("MessageSender")
+  offersFrom         Offer[]        @relation("OfferFrom")
+  offersTo           Offer[]        @relation("OfferTo")
+  requests           Request[]
+  points             Point[]
+  reportsCreated     Report[]       @relation("ReportCreator")
+  favorites          Favorite[]
+  notifications      Notification[]
+  userBadges         UserBadge[]
+  ratingsGiven       Rating[]            @relation("RatingFrom")
+  ratingsReceived    Rating[]            @relation("RatingTo")
+  referralsMade      Referral[]          @relation("Referrer")
+  referralsReceived  Referral[]          @relation("Referee")
+  challengeProgress  ChallengeProgress[]
+  eventLogs          EventLog[]
+  adminActions       AdminAuditLog[]     @relation("AdminActions")
+  suspensionsGiven   UserSuspension[]    @relation("AdminSuspensions")
+  suspensionsReceived UserSuspension[]   @relation("UserSuspensions")
+
+  resetToken        String?   @map("reset_token")
+  resetTokenExpiry  DateTime? @map("reset_token_expiry")
+  passwordResetCode String?   @map("password_reset_code")
+  passwordResetExpires DateTime? @map("password_reset_expires")
+  emailVerificationCode String?   @map("email_verification_code")
+  emailVerificationExpires DateTime? @map("email_verification_expires")
+  emailVerifiedAt   DateTime? @map("email_verified_at")
+  passwordChangedAt DateTime? @map("password_changed_at")
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @unique @db.VarChar(100)
+  slug        String    @unique @db.VarChar(100)
+  description String?   @db.Text
+  iconUrl     String?   @map("icon_url") @db.Text
+  parentId    String?   @map("parent_id") @db.Uuid
+  isActive    Boolean   @default(true) @map("is_active")
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  // Relations
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryHierarchy")
+  items    Item[]
+  requests Request[]
+
+  @@index([slug], name: "idx_categories_slug")
+  @@index([parentId], name: "idx_categories_parent")
+  @@index([isActive], name: "idx_categories_active")
+  @@index([sortOrder], name: "idx_categories_sort")
+  @@map("categories")
+}
+
+model Item {
+  id             String         @id @default(uuid()) @db.Uuid
+  ownerId        String         @map("owner_id") @db.Uuid
+  categoryId     String         @map("category_id") @db.Uuid
+  title          String         @db.VarChar(200)
+  description    String         @db.Text
+  condition      ItemCondition?
+  images         String[]       @db.Text
+  city           String         @db.VarChar(100)
+  geoLat         Decimal?       @map("geo_lat") @db.Decimal(10, 8)
+  geoLng         Decimal?       @map("geo_lng") @db.Decimal(11, 8)
+  price          Decimal?       @db.Decimal(10, 2)
+  isFree         Boolean        @default(true) @map("is_free")
+  isFeatured     Boolean        @default(false) @map("is_featured")
+  status         ItemStatus     @default(pending)
+  views          Int            @default(0)
+  favoritesCount Int            @default(0) @map("favorites_count")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
+  closedAt       DateTime?      @map("closed_at") @db.Timestamp(6)
+
+  // Relations
+  owner    User       @relation("UserItems", fields: [ownerId], references: [id], onDelete: Cascade)
+  category Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  chats    Chat[]
+  offers   Offer[]
+  favorites Favorite[]
+  ratings  Rating[]
+
+  @@index([ownerId], name: "idx_items_owner")
+  @@index([categoryId], name: "idx_items_category")
+  @@index([city], name: "idx_items_city")
+  @@index([status], name: "idx_items_status")
+  @@index([createdAt(sort: Desc)], name: "idx_items_created")
+  @@map("items")
+}
+
+model Chat {
+  id                String    @id @default(uuid()) @db.Uuid
+  itemId            String    @map("item_id") @db.Uuid
+  buyerId           String    @map("buyer_id") @db.Uuid
+  sellerId          String    @map("seller_id") @db.Uuid
+  lastMsg           String?   @map("last_msg") @db.Text
+  lastMsgType       MessageType? @map("last_msg_type") @default(text)
+  unreadCountBuyer  Int       @default(0) @map("unread_count_buyer")
+  unreadCountSeller Int       @default(0) @map("unread_count_seller")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  // Relations
+  item     Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  buyer    User      @relation("ChatBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  seller   User      @relation("ChatSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([itemId, buyerId, sellerId])
+  @@index([buyerId], name: "idx_chats_buyer")
+  @@index([sellerId], name: "idx_chats_seller")
+  @@index([buyerId, sellerId], name: "idx_chats_participants")
+  @@index([updatedAt(sort: Desc)], name: "idx_chats_updated")
+  @@map("chats")
+}
+
+model Message {
+  id        String      @id @default(uuid()) @db.Uuid
+  chatId    String      @map("chat_id") @db.Uuid
+  senderId  String      @map("sender_id") @db.Uuid
+  body      String      @db.Text
+  type      MessageType @default(text)
+  imageUrl  String?     @map("image_url") @db.Text
+  isEdited  Boolean     @default(false) @map("is_edited")
+  isDeleted Boolean     @default(false) @map("is_deleted")
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  readAt    DateTime?   @map("read_at") @db.Timestamp(6)
+  editedAt  DateTime?   @map("edited_at") @db.Timestamp(6)
+
+  // Relations
+  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender User @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt], name: "idx_messages_chat")
+  @@index([senderId], name: "idx_messages_sender")
+  @@map("messages")
+}
+
+model Offer {
+  id         String      @id @default(uuid()) @db.Uuid
+  itemId     String      @map("item_id") @db.Uuid
+  fromUserId String      @map("from_user_id") @db.Uuid
+  toUserId   String      @map("to_user_id") @db.Uuid
+  note       String?     @db.Text
+  status     OfferStatus @default(pending)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  item     Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  fromUser User @relation("OfferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("OfferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@map("offers")
+}
+
+model Request {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  categoryId  String        @map("category_id") @db.Uuid
+  title       String        @db.VarChar(200)
+  description String        @db.Text
+  city        String        @db.VarChar(100)
+  status      RequestStatus @default(active)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@map("requests")
+}
+
+model Point {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      PointType
+  amount    Int
+  reason    String    @db.Text
+  eventType String?   @map("event_type") @db.VarChar(50)
+  ruleId    String?   @map("rule_id") @db.Uuid
+  metadata  Json?     @db.JsonB
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], name: "idx_points_user")
+  @@index([ruleId], name: "idx_points_rule")
+  @@map("points")
+}
+
+model Report {
+  id          String           @id @default(uuid()) @db.Uuid
+  targetType  ReportTargetType @map("target_type")
+  targetId    String           @map("target_id") @db.Uuid
+  reporterId  String           @map("reporter_id") @db.Uuid
+  reason      String           @db.Text
+  adminNotes  String?          @map("admin_notes") @db.Text
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+  resolved    Boolean          @default(false)
+  resolvedAt  DateTime?        @map("resolved_at") @db.Timestamp(6)
+
+  // Relations
+  reporter User @relation("ReportCreator", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model Favorite {
+  userId    String   @map("user_id") @db.Uuid
+  itemId    String   @map("item_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@map("favorites")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(200)
+  body      String           @db.Text
+  data      Json?            @db.JsonB
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt], name: "idx_notifications_user")
+  @@map("notifications")
+}
+
+model Badge {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  iconUrl     String?  @map("icon_url") @db.Text
+
+  // Relations
+  userBadges UserBadge[]
+  badgeRule  BadgeRule?
+  challenges Challenge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  userId   String   @map("user_id") @db.Uuid
+  badgeId  String   @map("badge_id") @db.Uuid
+  earnedAt DateTime @default(now()) @map("earned_at") @db.Timestamp(6)
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+  @@map("user_badges")
+}
+
+model Rating {
+  id         String   @id @default(uuid()) @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  itemId     String   @map("item_id") @db.Uuid
+  rating     Int      @db.SmallInt
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  fromUser User @relation("RatingFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("RatingTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  item     Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId, itemId])
+  @@map("ratings")
+}
+
+model Referral {
+  id         String          @id @default(uuid()) @db.Uuid
+  referrerId String          @map("referrer_id") @db.Uuid
+  refereeId  String          @map("referee_id") @db.Uuid
+  code       String          @unique @db.VarChar(20)
+  status     ReferralStatus  @default(pending)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  referrer User @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referee  User @relation("Referee", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  @@map("referrals")
+}
+
+// Gamification System Tables
+
+model PointRule {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  eventType   String   @map("event_type") @db.VarChar(50)
+  points      Int
+  description String?  @db.Text
+  maxPerDay   Int?     @map("max_per_day")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@index([eventType], name: "idx_point_rules_event")
+  @@index([active], name: "idx_point_rules_active")
+  @@map("point_rules")
+}
+
+model BadgeRule {
+  id        String    @id @default(uuid()) @db.Uuid
+  badgeId   String    @unique @map("badge_id") @db.Uuid
+  type      BadgeType @default(auto)
+  criteria  Json      @db.JsonB
+  pointCost Int?      @map("point_cost")
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  // Relations
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@index([type], name: "idx_badge_rules_type")
+  @@index([active], name: "idx_badge_rules_active")
+  @@map("badge_rules")
+}
+
+model Challenge {
+  id            String   @id @default(uuid()) @db.Uuid
+  title         String   @db.VarChar(200)
+  description   String?  @db.Text
+  eventType     String   @map("event_type") @db.VarChar(50)
+  targetCount   Int      @map("target_count")
+  rewardPoints  Int      @map("reward_points")
+  rewardBadgeId String?  @map("reward_badge_id") @db.Uuid
+  weekNumber    Int      @map("week_number")
+  startDate     DateTime @map("start_date") @db.Timestamp(6)
+  endDate       DateTime @map("end_date") @db.Timestamp(6)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  // Relations
+  progress    ChallengeProgress[]
+  rewardBadge Badge?              @relation(fields: [rewardBadgeId], references: [id], onDelete: SetNull)
+
+  @@unique([title, weekNumber])
+  @@index([eventType], name: "idx_challenges_event")
+  @@index([active, startDate, endDate], name: "idx_challenges_active_dates")
+  @@index([weekNumber], name: "idx_challenges_week")
+  @@map("challenges")
+}
+
+model ChallengeProgress {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  challengeId  String    @map("challenge_id") @db.Uuid
+  currentCount Int       @default(0) @map("current_count")
+  completed    Boolean   @default(false)
+  completedAt  DateTime? @map("completed_at") @db.Timestamp(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, challengeId])
+  @@index([userId], name: "idx_challenge_progress_user")
+  @@index([challengeId], name: "idx_challenge_progress_challenge")
+  @@map("challenge_progress")
+}
+
+model EventLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventType String   @map("event_type") @db.VarChar(50)
+  userId    String   @map("user_id") @db.Uuid
+  metadata  Json?    @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventType], name: "idx_event_logs_type")
+  @@index([userId, createdAt], name: "idx_event_logs_user")
+  @@index([createdAt], name: "idx_event_logs_created")
+  @@map("event_logs")
+}
+
+// Admin CRM Tables
+
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String   @map("admin_id") @db.Uuid
+  action     String   @db.VarChar(100)
+  targetType String   @map("target_type") @db.VarChar(50)
+  targetId   String   @map("target_id") @db.Uuid
+  details    Json?    @db.JsonB
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  admin User @relation("AdminActions", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt], name: "idx_admin_audit_admin")
+  @@index([targetType, targetId], name: "idx_admin_audit_target")
+  @@index([createdAt], name: "idx_admin_audit_created")
+  @@map("admin_audit_logs")
+}
+
+model UserSuspension {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  adminId   String    @map("admin_id") @db.Uuid
+  reason    String    @db.Text
+  startDate DateTime  @default(now()) @map("start_date") @db.Timestamp(6)
+  endDate   DateTime? @map("end_date") @db.Timestamp(6)
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  user  User @relation("UserSuspensions", fields: [userId], references: [id], onDelete: Cascade)
+  admin User @relation("AdminSuspensions", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([userId, active], name: "idx_user_suspensions_user")
+  @@index([adminId], name: "idx_user_suspensions_admin")
+  @@map("user_suspensions")
+}
